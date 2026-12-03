@@ -2,7 +2,7 @@
 
 A standalone HTML5/CSS/JavaScript gallery for the September 19, 2026 tournament at Corpus Christi Athletic Club. No framework, server, database, remotely loaded code or runtime installation is required. The MIT-licensed PhotoSwipe 5.4.4 viewer is bundled locally.
 
-Production: https://anthonyhinojosa77.github.io/pickleball-tournament-gallery/
+Production: https://thelabguyamh.github.io/pickleball-tournament-gallery/
 
 The gallery contains the September 19 shoot: 42 RAW-developed JPEGs, a color-graded recap film and all 7 drone clips, trimmed and graded. It also has lightweight responsive WebP previews, a fullscreen keyboard/touch photo viewer, individual downloads and two ZIP downloads. Films play on the page as 1080p H.264; the recap also downloads in 4K. The camera recorded no audio; the recap carries “Enter the Party” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 and credited on the page and in the file metadata.
 
@@ -32,7 +32,7 @@ The builder reads the media pipeline's `_Pipeline/photos.json`, optional `action
 If only regenerating the QR code:
 
 ```sh
-.venv/bin/python scripts/generate_qr.py --url https://anthonyhinojosa77.github.io/pickleball-tournament-gallery/ --output /path/to/Automated_Delivery
+.venv/bin/python scripts/generate_qr.py --url https://thelabguyamh.github.io/pickleball-tournament-gallery/ --output /path/to/Automated_Delivery
 ```
 
 For a local preview, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory docs`, then open http://127.0.0.1:8765/.

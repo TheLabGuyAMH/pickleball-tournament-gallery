@@ -853,7 +853,7 @@
       "duration": 116.0159,
       "bytes": 79667678,
       "sha256": "6350cbca4a1903834625019b67ab3ed1cbadf848c3ffcd548180551bdd26fc03",
-      "download": "https://github.com/AnthonyHinojosa77/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-film-01-4k.mp4",
+      "download": "https://github.com/TheLabGuyAMH/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-film-01-4k.mp4",
       "download_bytes": 554242960,
       "download_sha256": "cbb9586db5a0a033a698e316e73494a04c36692b9a3443834742c6f8d9d83bf2",
       "download_quality": "4K",
@@ -972,6 +972,6 @@
       "source": "DJI_20260919133248_0116_D.MP4"
     }
   ],
-  "photo_zip": "https://github.com/AnthonyHinojosa77/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-photos.zip",
-  "complete_zip": "https://github.com/AnthonyHinojosa77/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-complete-gallery.zip"
+  "photo_zip": "https://github.com/TheLabGuyAMH/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-photos.zip",
+  "complete_zip": "https://github.com/TheLabGuyAMH/pickleball-tournament-gallery/releases/download/tournament-2026-09-19-final/pickleball-complete-gallery.zip"
 }
