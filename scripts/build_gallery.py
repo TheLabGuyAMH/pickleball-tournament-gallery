@@ -2,7 +2,7 @@
 """Build the static gallery and ZIPs from verified deliverables; never alter originals."""
 import argparse, hashlib, io, json, shutil, subprocess, zipfile
 from pathlib import Path
-from PIL import Image, ImageOps, ImageCms
+from PIL import ExifTags, Image, ImageOps, ImageCms
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +27,46 @@ def title(source):
     return 'Tournament day from above'
 def copy(src,dst):
     if not dst.exists() or src.stat().st_size!=dst.stat().st_size or src.stat().st_mtime_ns>dst.stat().st_mtime_ns:shutil.copy2(src,dst)
+
+def prior_photo_hashes(path):
+    """A missing or unusable previous build simply takes the normal decode path."""
+    try:
+        return {photo['filename']: photo['sha256'] for photo in read(path)['photos']}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
+def prepare_photo(src, previews, web_path, prior_hash):
+    """Reuse the original JPEG header only for a byte-identical, previously decoded photo."""
+    modified = src.stat().st_mtime_ns
+    stale = {size: path for size, path in previews.items()
+             if not path.is_file() or path.stat().st_mtime_ns < modified}
+    needs_web = not web_path.is_file() or web_path.stat().st_mtime_ns < modified
+    with Image.open(src) as original:
+        if not stale and not needs_web and original.format == 'JPEG' and prior_hash and sha(src) == prior_hash:
+            # EXIF rotations and transpositions that exchange the two axes.
+            if original.getexif().get(ExifTags.Base.Orientation) in (5, 6, 7, 8):
+                return original.height, original.width
+            return original.size
+
+        im = ImageOps.exif_transpose(original)
+        if im.info.get('icc_profile'):
+            profile = ImageCms.ImageCmsProfile(io.BytesIO(im.info['icc_profile']))
+            im = ImageCms.profileToProfile(im, profile, ImageCms.createProfile('sRGB'), outputMode='RGB')
+        else:
+            im = im.convert('RGB')
+        for size, path in stale.items():
+            preview = im.copy()
+            preview.thumbnail((size, size if size == 2048 else size * 2))
+            preview.save(path, 'WEBP', quality=88 if size == 2048 else 82, method=5)
+        if needs_web:
+            web = im.copy()
+            web.thumbnail((2048, 2048), Image.LANCZOS)
+            web.save(web_path, 'JPEG', quality=88, optimize=True, progressive=True,
+                     icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
+        return im.size
+
+
 def make_zip(path,items):
     # Fixed timestamps and stored entries make the archive byte-for-byte reproducible on any machine.
     temp=path.with_name(path.name+'.tmp')
@@ -55,6 +95,7 @@ def main():
     records.sort(key=lambda r:(0 if '_0086_' in r['source'] else 1,Path(r['source']).name,r.get('t',-1)))
     # Redevelopments may carry explicit numbering so photo URLs and captions stay stable.
     if all('gallery_id' in r for r in records):records.sort(key=lambda r:r['gallery_id'])
+    previous = prior_photo_hashes(docs / "media-manifest.json")
     photos=[];photo_items=[]
     for i,r in enumerate(records,1):
         src=Path(r['output']);name=f'pickleball-photo-{i:02d}.jpg';dest=(artifacts/'photos'/name) if photo_base else (docs/photo_dir/name)
@@ -62,21 +103,11 @@ def main():
             if dest.exists() or dest.is_symlink():dest.unlink()
             dest.symlink_to(src.resolve())
         else:copy(src,dest)
-        with Image.open(src) as im:
-            im=ImageOps.exif_transpose(im)
-            if im.info.get('icc_profile'):im=ImageCms.profileToProfile(im,ImageCms.ImageCmsProfile(io.BytesIO(im.info['icc_profile'])),ImageCms.createProfile('sRGB'),outputMode='RGB')
-            else:im=im.convert('RGB')
-            w,h=im.size
-            for size in [480,960,2048]:
-                preview_path=docs/preview_dir/f'photo-{i:02d}-{size}.webp'
-                if not preview_path.exists() or preview_path.stat().st_mtime_ns<src.stat().st_mtime_ns:
-                    preview=im.copy();preview.thumbnail((size,size if size==2048 else size*2));preview.save(preview_path,'WEBP',quality=88 if size==2048 else 82,method=5)
-            # Web-size JPEG (2048 px long edge, ~1-2 MB) for posting to social media; the full-size file is the deliverable.
-            web_path=docs/web_dir/f'pickleball-photo-{i:02d}-web.jpg'
-            if not web_path.exists() or web_path.stat().st_mtime_ns<src.stat().st_mtime_ns:
-                web=im.copy();web.thumbnail((2048,2048),Image.LANCZOS)
-                web.save(web_path,'JPEG',quality=88,optimize=True,progressive=True,icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
-            with Image.open(web_path) as wi:web_size=wi.size
+        previews = {size: docs / preview_dir / f'photo-{i:02d}-{size}.webp' for size in (480, 960, 2048)}
+        web_path = docs / web_dir / f'pickleball-photo-{i:02d}-web.jpg'
+        w, h = prepare_photo(src, previews, web_path, previous.get(name))
+        with Image.open(web_path) as wi:
+            web_size = wi.size
         label='On the court' if 't' in r else title(r['source']);alt=f'{label} at the Real Estate Pickleball Tournament, Corpus Christi Athletic Club. Photo {i}.'
         item={'id':i,'filename':name,'title':label,'alt':alt,'width':w,'height':h,'bytes':dest.stat().st_size,'full':f'{photo_base}/{name}' if photo_base else f'{photo_dir}/{name}','preview':f'{preview_dir}/photo-{i:02d}-960.webp','display':f'{preview_dir}/photo-{i:02d}-2048.webp','web':f'{web_dir}/pickleball-photo-{i:02d}-web.jpg','web_width':web_size[0],'web_height':web_size[1],'web_bytes':web_path.stat().st_size,'section':SECTIONS.get(label,'courts'),'sha256':sha(dest),'source_type':'video freeze-frame' if 't' in r else 'camera RAW DNG','source_sha256':r.get('source_sha256')};photos.append(item);photo_items.append((dest,f'Photos/{name}'))
     # Films play on the page in HD; a film with a separate `download` (the 4K recap) is served from the release.
