@@ -17,6 +17,8 @@ Load `frontend-design` before building or restyling UI, using the existing brand
 
 Run relevant checks, preserve user test capacity and inspect the end-user result where appropriate. Use current primary evidence for changing contracts. Verify capabilities on the owner's actual plan, account and costs before relying on or recommending them. Distinguish saved, copied, installed, callable, tested and observed outcomes. Attach evidence to checkable claims; label inference and unverified facts, and never claim a review that was not performed or broader success than the evidence supports.
 
+When a prompt requires a search, use only your built-in search tools and available plugins. Before answering, open reliable sources, verify the facts and link supporting evidence. Keep private information out of web queries. Honor the user's chosen tool for follow-ups too. Report blocked searches and unverified claims.
+
 Communicate in plain language, answer first, and report meaningful outcomes, evidence, limitations and genuine owner needs. Omit command-by-command narration, repeated caveats, irrelevant alternatives and fixed report templates. Continue authorized work until complete or a real owner gate remains; a status update is not completion.
 
 When the user explicitly calls `aar`, hold the after action review in this thread. Use the installed `aar` skill. A provider without a skill picker can read `aar/SKILL.md` from the project's skill directory or the user's shared `~/.agents/skills` directory.

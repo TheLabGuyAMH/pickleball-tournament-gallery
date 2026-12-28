@@ -1,5 +1,5 @@
 {
-  "content_sha256": "0d44c68800c2e4a3186b9d7d6a8c57674ad3d3eb2bb473d5e46edd2124e16432",
+  "content_sha256": "e64b853982cee2e0c908f5f3ee35aad71fff0684a9a88a93da3847e1ce5d0b29",
   "files": {
     ".agents/skills/aar/SKILL.md": "e43b9ddd951cf7598ac9ade4764ef79fb94591d8ca54796a080831e9348fee92",
     ".agents/skills/aar/agents/openai.yaml": "71a0ff90b60c52be5b7e2728e4a74e0621cb039eb38ded6974a1200a3e6dec58",
@@ -33,7 +33,7 @@
     ".claude/skills/html-communication/SKILL.md": "a4b1cb0668cbe955b5693f1c385eb4b51b6f2527f29e5db26bafd828fa17d3b1",
     ".claude/skills/talk-normal/SKILL.md": "379b8b1e790538f8318b759d5ae5c823652bd62254f3c40bb7f6c917491a5d90",
     ".claude/skills/teardown/SKILL.md": "62d3ee76af493565316fac03e946529874c3ef9cb53add95bd93116bb9b55508",
-    "AGENTS.md": "36cd2650baf3653aa93031e69dd6871c779f694b626aa68e2a50b58bedad75c5",
+    "AGENTS.md": "5637e3b2d48f4f89cdfdef7e8853534ff2ca9b6e51840f083004b654b7e8e9e9",
     "CLAUDE.md": "71c38752fb1f4bd77e10540ffa6afe2431f166790c1416f4c52ea27583f4b84c"
   },
   "profile": "public-safe",
@@ -54,7 +54,7 @@
     "brief-me",
     "aar"
   ],
-  "source_commit": "b841240d9e386b9f02928b5a42c89563883a458b",
+  "source_commit": "8b295d8b2fdf64dd0da4cf77496850ecb9f86991",
   "source_repository": "https://github.com/TheLabGuyAMH/ai-agent-system",
   "toolkit_version": "4.0.0"
 }
